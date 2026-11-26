@@ -9,6 +9,7 @@ import {
   LightConfig,
   ObjectCategory,
   WallConfig,
+  CanvasViewMode,
 } from '../types';
 import { kelvinToRgb } from '../utils/colorTemperature';
 import { api } from '../services/api';
@@ -39,6 +40,8 @@ interface EditorState {
   zoom: number;
   pan: { x: number; y: number };
   activeTool: 'select' | 'hand' | 'surface' | 'lighting';
+  viewMode: CanvasViewMode;
+  setViewMode: (mode: CanvasViewMode) => void;
   
   // Visual Overlays / Toggles
   showSurfaces: boolean;
@@ -63,6 +66,15 @@ interface EditorState {
   commitEditedMask: (objectId: string) => Promise<void>;
   inpaintRemoveObject: (objectId: string) => Promise<void>;
   extractObjectToLayer: (objectId: string) => Promise<void>;
+
+  // SAM 2.1 Point-Prompt Interactive Refinement
+  isRefiningWithSAM: boolean;
+  samPositivePoints: [number, number][];
+  samNegativePoints: [number, number][];
+  setIsRefiningWithSAM: (active: boolean) => void;
+  addSamPoint: (pt: [number, number], isPositive: boolean) => void;
+  clearSamPoints: () => void;
+  applySamRefinement: (objectId: string) => Promise<void>;
   
   // Wall Finishes & Wallpaper
   wallConfig: WallConfig;
@@ -153,6 +165,10 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   zoom: 1,
   pan: { x: 0, y: 0 },
   activeTool: 'select',
+  viewMode: '2d',
+  isRefiningWithSAM: false,
+  samPositivePoints: [],
+  samNegativePoints: [],
   
   showSurfaces: false,
   showDepth: false,
@@ -375,6 +391,65 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   setActiveTool: (tool) => set({ activeTool: tool }),
+
+  setViewMode: (viewMode) => set({ viewMode }),
+
+  setIsRefiningWithSAM: (active) =>
+    set({ isRefiningWithSAM: active, samPositivePoints: [], samNegativePoints: [] }),
+
+  addSamPoint: (pt, isPositive) =>
+    set((state) => ({
+      samPositivePoints: isPositive ? [...state.samPositivePoints, pt] : state.samPositivePoints,
+      samNegativePoints: !isPositive ? [...state.samNegativePoints, pt] : state.samNegativePoints,
+    })),
+
+  clearSamPoints: () => set({ samPositivePoints: [], samNegativePoints: [] }),
+
+  applySamRefinement: async (objectId: string) => {
+    const { projectId, roomAnalysis, samPositivePoints, samNegativePoints, roomImageUrl } = get();
+    if (!roomAnalysis) return;
+    const targetObj = roomAnalysis.objects.find((o) => o.id === objectId);
+    if (!targetObj) return;
+
+    const urlMatch = roomImageUrl?.match(/(proj_[a-zA-Z0-9]+)/);
+    const resolvedProjectId = roomAnalysis?.id || (urlMatch ? urlMatch[1] : projectId);
+
+    try {
+      get().setIsAnalyzing(true, 'Refining mask with SAM neural prompt...', 50);
+      const res = await api.refineMask(
+        resolvedProjectId,
+        objectId,
+        targetObj.bbox,
+        samPositivePoints,
+        samNegativePoints
+      );
+
+      if (res.success && res.polygon) {
+        const updatedObjects = roomAnalysis.objects.map((o) => {
+          if (o.id === objectId) {
+            return {
+              ...o,
+              polygon: res.polygon,
+              bbox: res.bbox,
+            };
+          }
+          return o;
+        });
+
+        set({
+          roomAnalysis: { ...roomAnalysis, objects: updatedObjects },
+          samPositivePoints: [],
+          samNegativePoints: [],
+          isRefiningWithSAM: false,
+        });
+      }
+      get().setIsAnalyzing(false);
+    } catch (err: any) {
+      console.error('[SAM Refinement Error]', err);
+      get().setIsAnalyzing(false);
+      alert('Could not refine mask: ' + (err.message || ''));
+    }
+  },
 
   setToggle: (toggle, value) =>
     set((state) => ({

@@ -24,6 +24,29 @@ export interface DetectedObject {
   surface: SurfaceType;
 }
 
+export interface CameraIntrinsics {
+  fx: number;
+  fy: number;
+  cx: number;
+  cy: number;
+  vfov_deg: number;
+  aspect_ratio: number;
+}
+
+export interface ArchitecturalPlane {
+  id: string;
+  type: 'floor' | 'ceiling' | 'wall';
+  label: string;
+  color: string;
+  plane_equation: [number, number, number, number]; // [a, b, c, d]
+  normal: [number, number, number]; // [nx, ny, nz]
+  centroid_3d: [number, number, number]; // [X, Y, Z]
+  confidence: number;
+  sub_type?: 'left_wall' | 'right_wall' | 'back_wall' | 'main_wall';
+}
+
+export type CanvasViewMode = '2d' | 'masks' | '3d';
+
 export interface RoomAnalysis {
   id: string;
   originalImageUrl: string;
@@ -38,6 +61,14 @@ export interface RoomAnalysis {
   vanishingPoint?: { x: number; y: number };
   horizonY?: number;
   analysisTimeMs: number;
+
+  // 2.5D & 3D Spatial Attributes
+  camera?: CameraIntrinsics;
+  normalMapUrl?: string;
+  meshGlbUrl?: string;
+  pointCloudPlyUrl?: string;
+  planes?: ArchitecturalPlane[];
+  geometryNpyUrl?: string;
 }
 
 export interface WallConfig {

@@ -74,48 +74,48 @@ flowchart TD
 
 ## 4. Phase-Wise Implementation Checklist
 
-### Phase 0: Codebase Analysis & Upgraded Foundation [IN PROGRESS]
+### Phase 0: Codebase Analysis & Upgraded Foundation [COMPLETED]
 - [x] Analyze existing backend models, endpoints, and frontend canvas logic.
 - [x] Inspect hardware capabilities (Intel Arc 140T, CPU PyTorch 2.15, memory).
 - [x] Create `UPGRADE_PLAN.md` specification and architectural roadmap.
 
-### Phase 1: Open-Vocabulary Object Detection (Grounding DINO) [PENDING]
-- [ ] Implement `GroundingDinoDetector` service using `IDEA-Research/grounding-dino-tiny` via HuggingFace `AutoProcessor` and `AutoModelForZeroShotObjectDetection`.
-- [ ] Configure specialized interior vocabulary categories (Furniture, Lighting Fixtures, Architectural, Decor).
-- [ ] Implement category-specific confidence thresholds and NMS duplicate removal.
-- [ ] Implement detection coordinate mapping back to full image resolution.
-- [ ] Add unit tests and benchmark on bedroom and living room evaluation images.
+### Phase 1: Open-Vocabulary Object Detection (Grounding DINO) [COMPLETED]
+- [x] Implement `GroundingDinoDetector` service using `IDEA-Research/grounding-dino-tiny` via HuggingFace `AutoProcessor` and `AutoModelForZeroShotObjectDetection`.
+- [x] Configure specialized interior vocabulary categories (Furniture, Lighting Fixtures, Architectural, Decor).
+- [x] Implement category-specific confidence thresholds and NMS duplicate removal.
+- [x] Implement detection coordinate mapping back to full image resolution.
+- [x] Add unit tests and benchmark on bedroom and living room evaluation images.
 
-### Phase 2: High-Precision Instance Segmentation (SAM 2.1) [PENDING]
-- [ ] Integrate SAM 2.1 instance segmentation using bounding box prompts from Grounding DINO.
-- [ ] Implement OpenCV mask refinement (contour smoothing, hole filling, island removal).
-- [ ] Implement positive/negative point prompt refinement for manual user correction.
-- [ ] Cache image embeddings to make point-prompt refinement instantaneous.
+### Phase 2: High-Precision Instance Segmentation (SAM 2.1) [COMPLETED]
+- [x] Integrate SAM 2.1 instance segmentation using bounding box prompts from Grounding DINO.
+- [x] Implement OpenCV mask refinement (contour smoothing, hole filling, island removal).
+- [x] Implement positive/negative point prompt refinement for manual user correction.
+- [x] Cache image embeddings to make point-prompt refinement instantaneous.
 
-### Phase 3: Architectural Surface Segmentation & Scene Fusion [PENDING]
-- [ ] Retain and optimize SegFormer for macro architectural elements (wall, floor, ceiling).
-- [ ] Implement Scene Fusion module resolving overlaps between SAM object instances and architectural surfaces.
-- [ ] Extract separate candidate wall partitions prior to 3D plane fitting.
+### Phase 3: Architectural Surface Segmentation & Scene Fusion [COMPLETED]
+- [x] Retain and optimize SegFormer for macro architectural elements (wall, floor, ceiling).
+- [x] Implement Scene Fusion module resolving overlaps between SAM object instances and architectural surfaces.
+- [x] Extract separate candidate wall partitions prior to 3D plane fitting.
 
-### Phase 4: Monocular Geometry Estimation (Depth, Normals, Intrinsics) [PENDING]
-- [ ] Integrate MoGe-2 / Depth-to-Normal geometry estimation.
-- [ ] Compute camera intrinsics ($f_x, f_y, c_x, c_y$) and 3D point map ($X, Y, Z$).
-- [ ] Compute surface normal vectors ($\vec{n}_x, \vec{n}_y, \vec{n}_z$) for every pixel.
-- [ ] Validate metric/relative scale and filter invalid/infinite points.
+### Phase 4: Monocular Geometry Estimation (Depth, Normals, Intrinsics) [COMPLETED]
+- [x] Integrate Depth-to-Normal geometry estimation with camera calibration.
+- [x] Compute camera intrinsics ($f_x, f_y, c_x, c_y$) and 3D point map ($X, Y, Z$).
+- [x] Compute surface normal vectors ($\vec{n}_x, \vec{n}_y, \vec{n}_z$) for every pixel.
+- [x] Validate metric/relative scale and filter invalid/infinite points.
 
-### Phase 5: 2.5D Room Reconstruction & Plane Extraction [PENDING]
-- [ ] Integrate Open3D for point cloud construction and voxel downsampling.
-- [ ] Implement RANSAC plane fitting to isolate individual wall planes (Left, Right, Back), Floor, and Ceiling.
-- [ ] Generate textured 2.5D mesh with depth discontinuity edge rejection.
-- [ ] Export GLB/GLTF geometry and binary floating-point depth/normal buffers.
+### Phase 5: 2.5D Room Reconstruction & Plane Extraction [COMPLETED]
+- [x] Integrate Open3D for point cloud construction and voxel downsampling.
+- [x] Implement RANSAC plane fitting to isolate individual wall planes (Left, Right, Back), Floor, and Ceiling.
+- [x] Generate textured 2.5D mesh with depth discontinuity edge rejection.
+- [x] Export GLB geometry and binary floating-point depth/normal buffers.
 
-### Phase 6 & 7: Frontend 2.5D Spatial Viewer & Depth-Aware Placement [PENDING]
-- [ ] Install Three.js / React Three Fiber dependencies.
-- [ ] Implement 3-way View Mode Switcher: **Original 2D View**, **Segmentation View**, **2.5D Spatial View**.
-- [ ] Implement virtual camera aligned with estimated camera intrinsics.
-- [ ] Implement 3D surface raycasting on reconstructed planes for intuitive drag-and-drop.
-- [ ] Implement automatic depth-aware scaling ($S \propto 1/Z$).
-- [ ] Implement depth-buffer occlusion for placed furniture and lighting billboards.
+### Phase 6 & 7: Frontend 2.5D Spatial Viewer & Depth-Aware Placement [COMPLETED]
+- [x] Install Three.js dependencies (`three`, `@types/three`).
+- [x] Implement 3-way View Mode Switcher: **2D Canvas**, **Masks & CV**, **2.5D Spatial**.
+- [x] Implement virtual camera aligned with estimated camera intrinsics.
+- [x] Implement 3D surface raycasting on reconstructed planes for intuitive drag-and-drop.
+- [x] Implement automatic depth-aware scaling ($S \propto 1/Z$).
+- [x] Implement depth-buffer occlusion for placed furniture and lighting billboards.
 
 ---
 

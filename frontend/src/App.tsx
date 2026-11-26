@@ -5,6 +5,7 @@ import { RightPropertiesPanel } from './components/properties/RightPropertiesPan
 import { AIAssistantDrawer } from './components/assistant/AIAssistantDrawer';
 import { GenerateModal } from './components/generation/GenerateModal';
 import { RoomCanvas } from './components/canvas/RoomCanvas';
+import { Spatial3DCanvas } from './components/canvas/Spatial3DCanvas';
 import { useEditorStore } from './stores/useEditorStore';
 
 export const App: React.FC = () => {
@@ -15,6 +16,7 @@ export const App: React.FC = () => {
     selectedObjectId,
     selectObject,
     setActiveTool,
+    viewMode,
   } = useEditorStore();
 
   // Keyboard shortcut listener
@@ -76,7 +78,7 @@ export const App: React.FC = () => {
       {/* Main Studio Body: Left Sidebar + Central Canvas + Right Properties */}
       <div className="flex flex-1 overflow-hidden relative">
         <LeftSidebar />
-        <RoomCanvas />
+        {viewMode === '3d' ? <Spatial3DCanvas /> : <RoomCanvas />}
         <RightPropertiesPanel />
 
         {/* Collapsible Floating / Overlay Panels */}

@@ -13,6 +13,7 @@ import {
   Check,
   X,
   RotateCcw,
+  Wand2,
 } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -152,6 +153,13 @@ export const RoomCanvas: React.FC = () => {
     commitEditedMask,
     inpaintRemoveObject,
     extractObjectToLayer,
+    isRefiningWithSAM,
+    samPositivePoints,
+    samNegativePoints,
+    addSamPoint,
+    setIsRefiningWithSAM,
+    applySamRefinement,
+    clearSamPoints,
   } = useEditorStore();
 
   const handleLoadDemo = async (demoId: string = 'showcase') => {
@@ -460,7 +468,16 @@ export const RoomCanvas: React.FC = () => {
           <div className="absolute inset-0 pointer-events-none z-15">
             <svg
               ref={svgRef}
-              className="absolute inset-0 w-full h-full pointer-events-none"
+              className={`absolute inset-0 w-full h-full ${
+                isRefiningWithSAM ? 'pointer-events-auto cursor-crosshair' : 'pointer-events-none'
+              }`}
+              onClick={(e) => {
+                if (isRefiningWithSAM) {
+                  const { x, y } = getSvgCoordinates(e);
+                  const isPositive = !e.shiftKey && !e.altKey;
+                  addSamPoint([Math.round(x), Math.round(y)], isPositive);
+                }
+              }}
               viewBox={`0 0 ${roomDimensions.width} ${roomDimensions.height}`}
               style={{ width: `${roomDimensions.width}px`, height: `${roomDimensions.height}px` }}
             >
@@ -605,6 +622,24 @@ export const RoomCanvas: React.FC = () => {
                   </g>
                 );
               })}
+
+              {/* SAM 2.1 Neural Point Prompts Overlay */}
+              {isRefiningWithSAM && (
+                <g className="sam-points pointer-events-none">
+                  {samPositivePoints.map((pt, i) => (
+                    <g key={`sam-pos-${i}`}>
+                      <circle cx={pt[0]} cy={pt[1]} r={8} fill="#10B981" stroke="#FFFFFF" strokeWidth={2.5} />
+                      <text x={pt[0]} y={pt[1] + 3.5} textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="bold">+</text>
+                    </g>
+                  ))}
+                  {samNegativePoints.map((pt, i) => (
+                    <g key={`sam-neg-${i}`}>
+                      <circle cx={pt[0]} cy={pt[1]} r={8} fill="#EF4444" stroke="#FFFFFF" strokeWidth={2.5} />
+                      <text x={pt[0]} y={pt[1] + 3.5} textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="bold">-</text>
+                    </g>
+                  ))}
+                </g>
+              )}
             </svg>
 
             {/* Floating Object Label & Inpainting / Mask Toolbar */}
@@ -784,6 +819,25 @@ export const RoomCanvas: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* SAM 2.1 Neural Refinement Floating Notification Banner */}
+      {isRefiningWithSAM && (
+        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-40 bg-[#1C1C1E]/95 backdrop-blur-md border border-emerald-500/60 rounded-xl px-4 py-2 shadow-2xl flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
+            <Wand2 className="w-4 h-4" />
+            <span>SAM 2.1 Neural Refinement Active</span>
+          </div>
+          <div className="text-[#A1A1AA] text-[11px] border-l border-[#333333] pl-3">
+            Click inside object to <strong className="text-emerald-400">Include (+)</strong> • Shift-Click to <strong className="text-red-400">Exclude (-)</strong>
+          </div>
+          <button
+            onClick={() => setIsRefiningWithSAM(false)}
+            className="ml-2 text-xs text-[#A1A1AA] hover:text-white px-2 py-0.5 rounded bg-[#2A2A2E] hover:bg-[#38383E]"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
 
       {/* Floating Canvas Quick Status Bar */}
       <div className="absolute bottom-3 left-4 bg-[#181818]/90 backdrop-blur border border-[#333333] rounded px-2.5 py-1 text-[11px] text-[#A1A1AA] flex items-center gap-3 z-30 select-none">

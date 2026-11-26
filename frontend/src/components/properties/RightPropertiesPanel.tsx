@@ -17,6 +17,10 @@ import {
   Check,
   X,
   Trash2,
+  Box,
+  Plus,
+  Minus,
+  Wand2,
 } from 'lucide-react';
 import { useEditorStore } from '../../stores/useEditorStore';
 import { COLOR_TEMPERATURE_PRESETS, kelvinToRgb } from '../../utils/colorTemperature';
@@ -47,6 +51,12 @@ export const RightPropertiesPanel: React.FC = () => {
     commitEditedMask,
     inpaintRemoveObject,
     extractObjectToLayer,
+    isRefiningWithSAM,
+    setIsRefiningWithSAM,
+    samPositivePoints,
+    samNegativePoints,
+    applySamRefinement,
+    clearSamPoints,
   } = useEditorStore();
 
   const selectedObject = objects.find((o) => o.id === selectedObjectId);
@@ -166,6 +176,64 @@ export const RightPropertiesPanel: React.FC = () => {
               )}
             </div>
 
+            {/* SECTION 1.5: SAM 2.1 NEURAL POINT-PROMPT REFINEMENT */}
+            <div className="p-3 bg-[#181818] border border-emerald-500/30 rounded-md space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
+                  <Wand2 className="w-3.5 h-3.5 text-emerald-400" />
+                  SAM 2.1 Neural Refinement
+                </span>
+                <span className="text-[9px] text-emerald-400 font-mono">Point Prompts</span>
+              </div>
+              <p className="text-[11px] text-[#A1A1AA] leading-relaxed">
+                Refine mask boundaries using Segment Anything point prompts.
+              </p>
+
+              {isRefiningWithSAM ? (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[11px] bg-[#121212] p-2 rounded border border-[#2A2A2E]">
+                    <span className="flex items-center gap-1 text-emerald-400">
+                      <Plus className="w-3 h-3" /> {samPositivePoints.length} Include
+                    </span>
+                    <span className="flex items-center gap-1 text-red-400">
+                      <Minus className="w-3 h-3" /> {samNegativePoints.length} Exclude
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      onClick={() => applySamRefinement(selectedCVObj.id)}
+                      disabled={samPositivePoints.length === 0 && samNegativePoints.length === 0}
+                      className="flex-1 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded text-xs font-semibold flex items-center justify-center gap-1 shadow-md transition-all"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Apply SAM Mask</span>
+                    </button>
+                    <button
+                      onClick={clearSamPoints}
+                      className="px-2 py-1.5 bg-[#252525] hover:bg-[#333333] text-[#A1A1AA] hover:text-white rounded text-xs"
+                      title="Clear points"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      onClick={() => setIsRefiningWithSAM(false)}
+                      className="px-2 py-1.5 bg-[#252525] hover:bg-[#333333] text-[#A1A1AA] hover:text-white rounded text-xs"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setIsRefiningWithSAM(true)}
+                  className="w-full py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-all hover:scale-102"
+                >
+                  <Wand2 className="w-3.5 h-3.5" />
+                  <span>Start SAM Point Refinement</span>
+                </button>
+              )}
+            </div>
+
             {/* SECTION 2: OBJECT REMOVAL / INPAINTING */}
             <div className="p-3 bg-[#181818] border border-red-500/30 rounded-md space-y-2.5">
               <div className="flex items-center justify-between">
@@ -229,6 +297,28 @@ export const RightPropertiesPanel: React.FC = () => {
                 <div>Dimensions: {roomAnalysis.width} × {roomAnalysis.height} px</div>
                 <div>Surfaces Identified: {roomAnalysis.surfaces.length}</div>
                 <div>Objects Segmented: {roomAnalysis.objects.length}</div>
+                {roomAnalysis.planes && roomAnalysis.planes.length > 0 && (
+                  <div className="pt-1 border-t border-[#292929]">
+                    <div className="text-[10px] text-accent font-medium mb-1 flex items-center gap-1">
+                      <Box className="w-3 h-3" /> 3D Architectural Planes ({roomAnalysis.planes.length}):
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {roomAnalysis.planes.map((p) => (
+                        <span
+                          key={p.id}
+                          className="text-[9px] px-1.5 py-0.5 rounded border"
+                          style={{
+                            backgroundColor: `${p.color}15`,
+                            borderColor: `${p.color}40`,
+                            color: p.color,
+                          }}
+                        >
+                          {p.label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

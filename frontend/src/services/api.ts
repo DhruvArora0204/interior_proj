@@ -71,7 +71,37 @@ export const api = {
         depthEstimate: o.depthEstimate ?? o.depth_estimate ?? 0.5,
         surface: o.surface,
       })),
+      camera: data.camera,
+      normalMapUrl: data.normalMapUrl || data.normal_map_url,
+      meshGlbUrl: data.meshGlbUrl || data.mesh_glb_url,
+      pointCloudPlyUrl: data.pointCloudPlyUrl || data.point_cloud_ply_url,
+      planes: data.planes || [],
+      geometryNpyUrl: data.geometryNpyUrl || data.geometry_npy_url,
     };
+  },
+
+  async refineMask(
+    projectId: string,
+    objectId?: string,
+    box?: [number, number, number, number],
+    positivePoints: [number, number][] = [],
+    negativePoints: [number, number][] = []
+  ): Promise<{
+    success: boolean;
+    polygon: [number, number][];
+    bbox: [number, number, number, number];
+    object?: any;
+  }> {
+    const res = await fetch(`${API_BASE}/room/refine-mask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectId, objectId, box, positivePoints, negativePoints }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: 'Mask refinement failed' }));
+      throw new Error(err.detail || 'Mask refinement failed');
+    }
+    return res.json();
   },
 
   async inpaintObject(

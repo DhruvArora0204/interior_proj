@@ -15,9 +15,11 @@ from app.schemas.room import (
     InpaintRequest,
     ExtractObjectRequest,
     UpdateMaskRequest,
+    RefineMaskRequest,
 )
 from app.services.cv.spatial_analyzer import spatial_analyzer
 from app.services.cv.inpainter import inpainter
+from app.services.cv.sam_segmenter import sam_segmenter
 
 router = APIRouter(prefix="/room", tags=["Room"])
 
@@ -345,3 +347,77 @@ async def update_object_mask(req: UpdateMaskRequest):
     except Exception as e:
         print(f"[Update Mask Error] {e}")
         raise HTTPException(status_code=500, detail=f"Mask update failed: {str(e)}")
+
+
+@router.post("/refine-mask")
+async def refine_object_mask(req: RefineMaskRequest):
+    """
+    Interactively refines an object's instance mask using SAM with positive and negative point prompts.
+    """
+    room_image_path_obj = find_room_image(req.projectId)
+    room_image_path = str(room_image_path_obj)
+    cache_path = find_analysis_file(req.projectId, room_image_path_obj)
+
+    # Box coordinates
+    box_xyxy = None
+    if req.box and len(req.box) == 4:
+        b = req.box
+        if b[2] > b[0] and b[3] > b[1] and b[2] > 50 and b[3] > 50:
+            box_xyxy = [float(b[0]), float(b[1]), float(b[2]), float(b[3])]
+        else:
+            box_xyxy = [float(b[0]), float(b[1]), float(b[0] + b[2]), float(b[1] + b[3])]
+
+    try:
+        refined_polygon = sam_segmenter.refine_mask_with_points(
+            image_path=room_image_path,
+            box_xyxy=box_xyxy,
+            positive_points=req.positivePoints,
+            negative_points=req.negativePoints,
+            project_id=req.projectId,
+        )
+
+        if not refined_polygon:
+            raise HTTPException(status_code=400, detail="Could not refine mask with the provided points")
+
+        pts = np.array(refined_polygon, dtype=np.int32)
+        bx, by, bw, bh = cv2.boundingRect(pts)
+        area = float(cv2.contourArea(pts))
+
+        updated_object = None
+        if cache_path and cache_path.exists() and req.objectId:
+            try:
+                with open(cache_path, "r") as f:
+                    analysis = json.load(f)
+                total_area = float(analysis.get("width", 1200) * analysis.get("height", 1200))
+                area_pct = round((area / total_area) * 100, 1)
+
+                M = cv2.moments(pts)
+                cx = round(float(M["m10"] / M["m00"]), 1) if M["m00"] > 0 else round(float(bx + bw / 2), 1)
+                cy = round(float(M["m01"] / M["m00"]), 1) if M["m00"] > 0 else round(float(by + bh / 2), 1)
+
+                for obj in analysis.get("objects", []):
+                    if obj.get("id") == req.objectId:
+                        obj["polygon"] = refined_polygon
+                        obj["bbox"] = [float(bx), float(by), float(bw), float(bh)]
+                        obj["center"] = [cx, cy]
+                        obj["area_percentage"] = area_pct
+                        updated_object = obj
+                        break
+
+                with open(cache_path, "w") as f:
+                    json.dump(analysis, f, indent=2)
+            except Exception as e:
+                print(f"[Refine Mask Cache Warning] {e}")
+
+        return {
+            "success": True,
+            "polygon": refined_polygon,
+            "bbox": [float(bx), float(by), float(bw), float(bh)],
+            "object": updated_object,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[Refine Mask Error] {e}")
+        raise HTTPException(status_code=500, detail=f"Mask refinement failed: {str(e)}")
+

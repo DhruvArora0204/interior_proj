@@ -7,11 +7,18 @@ __pycache__/
 *.pyd
 
 # Storage & Uploads
-storage/uploads/
-storage/masks/
-storage/depth/
-storage/generated/
-storage/projects/
+storage/*
+!storage/.gitkeep
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/masks/*
+!storage/masks/.gitkeep
+storage/depth/*
+!storage/depth/.gitkeep
+storage/generated/*
+!storage/generated/.gitkeep
+storage/projects/*
+!storage/projects/.gitkeep
 *.db
 *.sqlite3
 

@@ -11,6 +11,8 @@ import {
   Wand2,
   Download,
   FolderOpen,
+  Box,
+  Square,
 } from 'lucide-react';
 import { useEditorStore } from '../../stores/useEditorStore';
 
@@ -28,6 +30,9 @@ export const TopNavbar: React.FC = () => {
     setAssistantOpen,
     setGenerateModalOpen,
     roomImageUrl,
+    viewMode,
+    setViewMode,
+    setToggle,
   } = useEditorStore();
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -124,6 +129,56 @@ export const TopNavbar: React.FC = () => {
           title="Reset Zoom & Pan"
         >
           <Maximize2 className="w-3 h-3" />
+        </button>
+      </div>
+
+      {/* 3-Way View Mode Switcher */}
+      <div className="flex items-center bg-[#202020] border border-[#333333] rounded-lg p-0.5 shadow-inner">
+        <button
+          onClick={() => {
+            setViewMode('2d');
+            setToggle('showObjects', false);
+            setToggle('showSurfaces', false);
+          }}
+          className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-all ${
+            viewMode === '2d'
+              ? 'bg-[#2E2E32] text-white shadow-sm'
+              : 'text-[#A1A1AA] hover:text-[#E4E4E7]'
+          }`}
+          title="2D Studio Canvas (Standard Editing & Stacking)"
+        >
+          <Square className="w-3.5 h-3.5" />
+          <span>2D Canvas</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setViewMode('masks');
+            setToggle('showObjects', true);
+            setToggle('showSurfaces', true);
+          }}
+          className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-all ${
+            viewMode === 'masks'
+              ? 'bg-[#2E2E32] text-accent shadow-sm'
+              : 'text-[#A1A1AA] hover:text-[#E4E4E7]'
+          }`}
+          title="Object Detection Silhouettes & Surface Masks"
+        >
+          <Layers className="w-3.5 h-3.5" />
+          <span>Masks & CV</span>
+        </button>
+
+        <button
+          onClick={() => setViewMode('3d')}
+          className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-all ${
+            viewMode === '3d'
+              ? 'bg-accent text-white shadow-sm shadow-accent/40 font-semibold'
+              : 'text-[#A1A1AA] hover:text-[#E4E4E7]'
+          }`}
+          title="2.5D Reconstructed Spatial Scene (Three.js Orbit & Snapping)"
+        >
+          <Box className="w-3.5 h-3.5" />
+          <span>2.5D Spatial</span>
         </button>
       </div>
 
