@@ -1,0 +1,175 @@
+{
+  "id": "proj_56c7d28e",
+  "original_image_url": "/storage/uploads/proj_56c7d28e_room.jpg",
+  "width": 1200,
+  "height": 1200,
+  "depth_map_url": "/storage/depth/proj_56c7d28e_depth.png",
+  "edge_map_url": "/storage/proj_56c7d28e_edges.png",
+  "surface_mask_composite_url": "/storage/masks/proj_56c7d28e_surfaces.png",
+  "surfaces": [
+    {
+      "id": "surf_wall_0",
+      "type": "wall",
+      "label": "Wall Surface",
+      "color": "#60A5FA",
+      "class_id": 0,
+      "area_percentage": 16.5
+    },
+    {
+      "id": "surf_floor_3",
+      "type": "floor",
+      "label": "Floor Surface",
+      "color": "#34D399",
+      "class_id": 3,
+      "area_percentage": 6.5
+    },
+    {
+      "id": "surf_ceiling_5",
+      "type": "ceiling",
+      "label": "Ceiling",
+      "color": "#F472B6",
+      "class_id": 5,
+      "area_percentage": 19.4
+    },
+    {
+      "id": "surf_furniture_7",
+      "type": "furniture",
+      "label": "Bed",
+      "color": "#A78BFA",
+      "class_id": 7,
+      "area_percentage": 10.4
+    },
+    {
+      "id": "surf_window_8",
+      "type": "window",
+      "label": "Window",
+      "color": "#38BDF8",
+      "class_id": 8,
+      "area_percentage": 2.5
+    },
+    {
+      "id": "surf_furniture_15",
+      "type": "furniture",
+      "label": "Table",
+      "color": "#818CF8",
+      "class_id": 15,
+      "area_percentage": 1.0
+    },
+    {
+      "id": "surf_furniture_18",
+      "type": "furniture",
+      "label": "Curtains",
+      "color": "#C084FC",
+      "class_id": 18,
+      "area_percentage": 11.2
+    },
+    {
+      "id": "surf_floor_28",
+      "type": "floor",
+      "label": "Rug / Carpet",
+      "color": "#059669",
+      "class_id": 28,
+      "area_percentage": 18.4
+    },
+    {
+      "id": "surf_light_36",
+      "type": "light",
+      "label": "Light Fixture",
+      "color": "#FDE047",
+      "class_id": 36,
+      "area_percentage": 1.7
+    }
+  ],
+  "objects": [
+    {
+      "id": "det_furniture_6",
+      "label": "Bed",
+      "category": "furniture",
+      "bbox": [
+        182.0,
+        556.0,
+        851.0,
+        409.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.36,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_1",
+      "label": "Table",
+      "category": "furniture",
+      "bbox": [
+        0.0,
+        713.0,
+        156.0,
+        152.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.31,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_0",
+      "label": "Curtains",
+      "category": "furniture",
+      "bbox": [
+        766.0,
+        235.0,
+        298.0,
+        532.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.09,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_1",
+      "label": "Curtains",
+      "category": "furniture",
+      "bbox": [
+        1104.0,
+        212.0,
+        96.0,
+        661.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.19,
+      "surface": "floor"
+    },
+    {
+      "id": "det_light_1",
+      "label": "Light Fixture",
+      "category": "light",
+      "bbox": [
+        28.0,
+        619.0,
+        116.0,
+        103.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.26,
+      "surface": "ceiling"
+    },
+    {
+      "id": "det_light_10",
+      "label": "Light Fixture",
+      "category": "light",
+      "bbox": [
+        513.0,
+        128.0,
+        171.0,
+        313.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.11,
+      "surface": "ceiling"
+    }
+  ],
+  "vanishing_point": {
+    "x": 323.8978272827284,
+    "y": 902.8978272827284
+  },
+  "horizon_y": 902.8978272827284,
+  "analysis_time_ms": 3681.1
+}

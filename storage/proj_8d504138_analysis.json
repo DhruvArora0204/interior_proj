@@ -1,0 +1,57 @@
+{
+  "id": "proj_8d504138",
+  "original_image_url": "/storage/uploads/proj_8d504138_room.jpg",
+  "width": 7008,
+  "height": 3944,
+  "depth_map_url": "/storage/depth/proj_8d504138_depth.png",
+  "edge_map_url": "/storage/proj_8d504138_edges.png",
+  "surface_mask_composite_url": "/storage/masks/proj_8d504138_surfaces.png",
+  "surfaces": [
+    {
+      "id": "surf_wall_0",
+      "type": "wall",
+      "label": "Wall Surface",
+      "color": "#60A5FA",
+      "class_id": 0,
+      "area_percentage": 23.0
+    },
+    {
+      "id": "surf_floor_3",
+      "type": "floor",
+      "label": "Floor Surface",
+      "color": "#34D399",
+      "class_id": 3,
+      "area_percentage": 11.3
+    },
+    {
+      "id": "surf_furniture_7",
+      "type": "furniture",
+      "label": "Bed",
+      "color": "#A78BFA",
+      "class_id": 7,
+      "area_percentage": 27.3
+    }
+  ],
+  "objects": [
+    {
+      "id": "det_furniture_0",
+      "label": "Bed",
+      "category": "furniture",
+      "bbox": [
+        155.0,
+        1207.0,
+        4871.0,
+        2737.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.39,
+      "surface": "floor"
+    }
+  ],
+  "vanishing_point": {
+    "x": 3504.0,
+    "y": 1774.8
+  },
+  "horizon_y": 1774.8,
+  "analysis_time_ms": 29735.3
+}

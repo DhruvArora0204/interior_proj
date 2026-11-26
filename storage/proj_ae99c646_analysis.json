@@ -1,0 +1,96 @@
+{
+  "id": "proj_ae99c646",
+  "original_image_url": "/storage/uploads/proj_ae99c646_room.jpg",
+  "width": 1920,
+  "height": 1080,
+  "depth_map_url": "/storage/depth/proj_ae99c646_depth.png",
+  "edge_map_url": "/storage/proj_ae99c646_edges.png",
+  "surface_mask_composite_url": "/storage/masks/proj_ae99c646_surfaces.png",
+  "surfaces": [
+    {
+      "id": "surf_wall_0",
+      "type": "wall",
+      "label": "Wall Surface",
+      "color": "#60A5FA",
+      "class_id": 0,
+      "area_percentage": 23.0
+    },
+    {
+      "id": "surf_floor_3",
+      "type": "floor",
+      "label": "Floor Surface",
+      "color": "#34D399",
+      "class_id": 3,
+      "area_percentage": 11.3
+    },
+    {
+      "id": "surf_furniture_7",
+      "type": "furniture",
+      "label": "Bed",
+      "color": "#8B5CF6",
+      "class_id": 7,
+      "area_percentage": 26.9
+    },
+    {
+      "id": "surf_furniture_35",
+      "type": "furniture",
+      "label": "Chest of Drawers",
+      "color": "#1D4ED8",
+      "class_id": 35,
+      "area_percentage": 28.7
+    }
+  ],
+  "objects": [
+    {
+      "id": "det_furniture_1",
+      "label": "Bed",
+      "category": "furniture",
+      "color": "#8B5CF6",
+      "bbox": [
+        43.0,
+        331.0,
+        1334.0,
+        749.0
+      ],
+      "confidence": 0.92,
+      "depth_estimate": 0.38,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_2",
+      "label": "Chest of Drawers",
+      "category": "furniture",
+      "color": "#1D4ED8",
+      "bbox": [
+        67.0,
+        345.0,
+        232.0,
+        143.0
+      ],
+      "confidence": 0.92,
+      "depth_estimate": 0.27,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_3",
+      "label": "Chest of Drawers",
+      "category": "furniture",
+      "color": "#1D4ED8",
+      "bbox": [
+        808.0,
+        58.0,
+        1112.0,
+        742.0
+      ],
+      "confidence": 0.92,
+      "depth_estimate": 0.14,
+      "surface": "floor"
+    }
+  ],
+  "vanishing_point": {
+    "x": 960.0,
+    "y": 486.0
+  },
+  "horizon_y": 486.0,
+  "analysis_time_ms": 19064.4
+}

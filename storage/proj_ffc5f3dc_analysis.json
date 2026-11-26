@@ -1,0 +1,167 @@
+{
+  "id": "proj_ffc5f3dc",
+  "original_image_url": "/storage/uploads/proj_ffc5f3dc_room.jpg",
+  "width": 1200,
+  "height": 900,
+  "depth_map_url": "/storage/depth/proj_ffc5f3dc_depth.png",
+  "edge_map_url": "/storage/proj_ffc5f3dc_edges.png",
+  "surface_mask_composite_url": "/storage/masks/proj_ffc5f3dc_surfaces.png",
+  "surfaces": [
+    {
+      "id": "surf_wall_0",
+      "type": "wall",
+      "label": "Wall Surface",
+      "color": "#60A5FA",
+      "class_id": 0,
+      "area_percentage": 27.0
+    },
+    {
+      "id": "surf_floor_3",
+      "type": "floor",
+      "label": "Floor Surface",
+      "color": "#34D399",
+      "class_id": 3,
+      "area_percentage": 21.2
+    },
+    {
+      "id": "surf_ceiling_5",
+      "type": "ceiling",
+      "label": "Ceiling",
+      "color": "#F472B6",
+      "class_id": 5,
+      "area_percentage": 4.1
+    },
+    {
+      "id": "surf_window_8",
+      "type": "window",
+      "label": "Window",
+      "color": "#38BDF8",
+      "class_id": 8,
+      "area_percentage": 10.6
+    },
+    {
+      "id": "surf_furniture_15",
+      "type": "furniture",
+      "label": "Table",
+      "color": "#818CF8",
+      "class_id": 15,
+      "area_percentage": 3.0
+    },
+    {
+      "id": "surf_furniture_19",
+      "type": "furniture",
+      "label": "Chair",
+      "color": "#A855F7",
+      "class_id": 19,
+      "area_percentage": 1.7
+    },
+    {
+      "id": "surf_floor_28",
+      "type": "floor",
+      "label": "Rug / Carpet",
+      "color": "#059669",
+      "class_id": 28,
+      "area_percentage": 1.4
+    },
+    {
+      "id": "surf_furniture_30",
+      "type": "furniture",
+      "label": "Cabinet / Desk",
+      "color": "#7E22CE",
+      "class_id": 30,
+      "area_percentage": 4.2
+    }
+  ],
+  "objects": [
+    {
+      "id": "det_furniture_3",
+      "label": "Table",
+      "category": "furniture",
+      "bbox": [
+        909.0,
+        672.0,
+        214.0,
+        133.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.76,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_10",
+      "label": "Table",
+      "category": "furniture",
+      "bbox": [
+        356.0,
+        441.0,
+        252.0,
+        99.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.11,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_9",
+      "label": "Chair",
+      "category": "furniture",
+      "bbox": [
+        252.0,
+        616.0,
+        89.0,
+        142.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.76,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_13",
+      "label": "Chair",
+      "category": "furniture",
+      "bbox": [
+        66.0,
+        563.0,
+        70.0,
+        94.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.71,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_9",
+      "label": "Cabinet / Desk",
+      "category": "furniture",
+      "bbox": [
+        54.0,
+        524.0,
+        268.0,
+        220.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.67,
+      "surface": "floor"
+    },
+    {
+      "id": "det_furniture_12",
+      "label": "Cabinet / Desk",
+      "category": "furniture",
+      "bbox": [
+        204.0,
+        454.0,
+        242.0,
+        135.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.2,
+      "surface": "floor"
+    }
+  ],
+  "vanishing_point": {
+    "x": 602.6532894736841,
+    "y": 448.82840948071004
+  },
+  "horizon_y": 448.82840948071004,
+  "analysis_time_ms": 17619.7
+}

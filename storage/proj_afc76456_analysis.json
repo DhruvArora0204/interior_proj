@@ -1,0 +1,109 @@
+{
+  "id": "proj_afc76456",
+  "original_image_url": "/storage/uploads/proj_afc76456_room.jpg",
+  "width": 1200,
+  "height": 675,
+  "depth_map_url": "/storage/depth/proj_afc76456_depth.png",
+  "edge_map_url": "/storage/proj_afc76456_edges.png",
+  "surface_mask_composite_url": "/storage/masks/proj_afc76456_surfaces.png",
+  "surfaces": [
+    {
+      "id": "surf_wall_0",
+      "type": "wall",
+      "label": "Wall Surface",
+      "color": "#60A5FA",
+      "class_id": 0,
+      "area_percentage": 51.9
+    },
+    {
+      "id": "surf_floor_3",
+      "type": "floor",
+      "label": "Floor Surface",
+      "color": "#34D399",
+      "class_id": 3,
+      "area_percentage": 14.7
+    },
+    {
+      "id": "surf_door_14",
+      "type": "door",
+      "label": "Door",
+      "color": "#FBBF24",
+      "class_id": 14,
+      "area_percentage": 10.6
+    },
+    {
+      "id": "surf_furniture_19",
+      "type": "furniture",
+      "label": "Chair",
+      "color": "#A855F7",
+      "class_id": 19,
+      "area_percentage": 9.0
+    },
+    {
+      "id": "surf_floor_28",
+      "type": "floor",
+      "label": "Rug / Carpet",
+      "color": "#059669",
+      "class_id": 28,
+      "area_percentage": 3.8
+    },
+    {
+      "id": "surf_light_36",
+      "type": "light",
+      "label": "Light Fixture",
+      "color": "#FDE047",
+      "class_id": 36,
+      "area_percentage": 1.1
+    }
+  ],
+  "objects": [
+    {
+      "id": "det_furniture_6",
+      "label": "Chair",
+      "category": "furniture",
+      "bbox": [
+        266.0,
+        415.0,
+        663.0,
+        246.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.69,
+      "surface": "floor"
+    },
+    {
+      "id": "det_light_1",
+      "label": "Light Fixture",
+      "category": "light",
+      "bbox": [
+        276.0,
+        182.0,
+        97.0,
+        117.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.28,
+      "surface": "ceiling"
+    },
+    {
+      "id": "det_light_2",
+      "label": "Light Fixture",
+      "category": "light",
+      "bbox": [
+        546.0,
+        123.0,
+        119.0,
+        40.0
+      ],
+      "confidence": 0.88,
+      "depth_estimate": 0.22,
+      "surface": "ceiling"
+    }
+  ],
+  "vanishing_point": {
+    "x": 600.0,
+    "y": 303.75
+  },
+  "horizon_y": 303.75,
+  "analysis_time_ms": 3597.4
+}

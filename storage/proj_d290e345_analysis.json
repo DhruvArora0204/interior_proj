@@ -1,0 +1,50 @@
+{
+  "id": "proj_d290e345",
+  "original_image_url": "/storage/uploads/proj_d290e345_room.jpg",
+  "width": 1200,
+  "height": 800,
+  "depth_map_url": "/storage/depth/proj_d290e345_depth.png",
+  "edge_map_url": "/storage/proj_d290e345_edges.png",
+  "surface_mask_composite_url": "/storage/masks/proj_d290e345_surfaces.png",
+  "surfaces": [
+    {
+      "id": "surf_wall_0",
+      "type": "wall",
+      "label": "Wall Surface",
+      "color": "#60A5FA",
+      "class_id": 0,
+      "area_percentage": 47.0
+    },
+    {
+      "id": "surf_floor_3",
+      "type": "floor",
+      "label": "Floor Surface",
+      "color": "#34D399",
+      "class_id": 3,
+      "area_percentage": 29.8
+    },
+    {
+      "id": "surf_ceiling_5",
+      "type": "ceiling",
+      "label": "Ceiling",
+      "color": "#F472B6",
+      "class_id": 5,
+      "area_percentage": 18.1
+    },
+    {
+      "id": "surf_window_8",
+      "type": "window",
+      "label": "Window",
+      "color": "#38BDF8",
+      "class_id": 8,
+      "area_percentage": 4.7
+    }
+  ],
+  "objects": [],
+  "vanishing_point": {
+    "x": 600.0,
+    "y": 360.0
+  },
+  "horizon_y": 360.0,
+  "analysis_time_ms": 19159.1
+}

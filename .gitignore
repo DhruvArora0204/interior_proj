@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Storage & Uploads
+storage/uploads/
+storage/masks/
+storage/depth/
+storage/generated/
+storage/projects/
+*.db
+*.sqlite3
+
+# Environment
+.env
+.env.local
+
+# Build outputs
+frontend/dist/
+frontend/build/
+.cache/
+
+# OS files
+.DS_Store
+Thumbs.db

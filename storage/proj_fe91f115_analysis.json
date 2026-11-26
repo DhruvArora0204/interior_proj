@@ -1,0 +1,213 @@
+{
+  "id": "proj_fe91f115",
+  "original_image_url": "/storage/uploads/proj_fe91f115_room.jpg",
+  "originalImageUrl": "/storage/uploads/proj_fe91f115_room.jpg",
+  "width": 1200,
+  "height": 800,
+  "depth_map_url": "/storage/depth/proj_fe91f115_depth.png",
+  "depthMapUrl": "/storage/depth/proj_fe91f115_depth.png",
+  "edge_map_url": "/storage/proj_fe91f115_edges.png",
+  "edgeMapUrl": "/storage/proj_fe91f115_edges.png",
+  "surface_mask_composite_url": "/storage/masks/proj_fe91f115_surfaces.png",
+  "surfaceMaskCompositeUrl": "/storage/masks/proj_fe91f115_surfaces.png",
+  "wall_mask_url": "/storage/masks/proj_fe91f115_wall_mask.png",
+  "wallMaskUrl": "/storage/masks/proj_fe91f115_wall_mask.png",
+  "surfaces": [
+    {
+      "id": "surf_wall_0",
+      "type": "wall",
+      "label": "Wall Surface",
+      "color": "#60A5FA",
+      "class_id": 0,
+      "area_percentage": 47.0
+    },
+    {
+      "id": "surf_floor_3",
+      "type": "floor",
+      "label": "Floor Surface",
+      "color": "#34D399",
+      "class_id": 3,
+      "area_percentage": 29.8
+    },
+    {
+      "id": "surf_ceiling_5",
+      "type": "ceiling",
+      "label": "Ceiling",
+      "color": "#F472B6",
+      "class_id": 5,
+      "area_percentage": 18.2
+    },
+    {
+      "id": "surf_window_8",
+      "type": "window",
+      "label": "Window",
+      "color": "#06B6D4",
+      "class_id": 8,
+      "area_percentage": 4.7
+    }
+  ],
+  "objects": [
+    {
+      "id": "det_window_1",
+      "label": "Window",
+      "category": "window",
+      "color": "#06B6D4",
+      "bbox": [
+        316.0,
+        221.0,
+        248.0,
+        195.0
+      ],
+      "polygon": [
+        [
+          558.0,
+          223.0
+        ],
+        [
+          548.0,
+          221.0
+        ],
+        [
+          521.0,
+          224.0
+        ],
+        [
+          427.0,
+          222.0
+        ],
+        [
+          374.0,
+          227.0
+        ],
+        [
+          320.0,
+          227.0
+        ],
+        [
+          316.0,
+          234.0
+        ],
+        [
+          321.0,
+          248.0
+        ],
+        [
+          321.0,
+          300.0
+        ],
+        [
+          316.0,
+          322.0
+        ],
+        [
+          322.0,
+          338.0
+        ],
+        [
+          332.0,
+          348.0
+        ],
+        [
+          332.0,
+          360.0
+        ],
+        [
+          320.0,
+          369.0
+        ],
+        [
+          316.0,
+          379.0
+        ],
+        [
+          319.0,
+          412.0
+        ],
+        [
+          327.0,
+          415.0
+        ],
+        [
+          341.0,
+          408.0
+        ],
+        [
+          395.0,
+          406.0
+        ],
+        [
+          417.0,
+          415.0
+        ],
+        [
+          483.0,
+          415.0
+        ],
+        [
+          502.0,
+          408.0
+        ],
+        [
+          512.0,
+          408.0
+        ],
+        [
+          536.0,
+          415.0
+        ],
+        [
+          552.0,
+          413.0
+        ],
+        [
+          556.0,
+          408.0
+        ],
+        [
+          557.0,
+          372.0
+        ],
+        [
+          551.0,
+          356.0
+        ],
+        [
+          551.0,
+          340.0
+        ],
+        [
+          557.0,
+          328.0
+        ],
+        [
+          556.0,
+          294.0
+        ],
+        [
+          563.0,
+          233.0
+        ]
+      ],
+      "center": [
+        439.6,
+        317.3
+      ],
+      "area_percentage": 4.6,
+      "confidence": 0.94,
+      "depth_estimate": 0.0,
+      "surface": "wall"
+    }
+  ],
+  "vanishing_point": {
+    "x": 600.0,
+    "y": 360.0
+  },
+  "vanishingPoint": {
+    "x": 600.0,
+    "y": 360.0
+  },
+  "horizon_y": 360.0,
+  "horizonY": 360.0,
+  "analysis_time_ms": 15244.6,
+  "analysisTimeMs": 15244.6
+}
