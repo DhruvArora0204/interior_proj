@@ -413,7 +413,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!targetObj) return;
 
     const urlMatch = roomImageUrl?.match(/(proj_[a-zA-Z0-9]+)/);
-    const resolvedProjectId = roomAnalysis?.id || (urlMatch ? urlMatch[1] : projectId);
+    const resolvedProjectId = (urlMatch ? urlMatch[1] : (projectId || roomAnalysis?.id || '')).replace(/^analysis_/, '');
 
     try {
       get().setIsAnalyzing(true, 'Refining mask with SAM neural prompt...', 50);
@@ -439,6 +439,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
         set({
           roomAnalysis: { ...roomAnalysis, objects: updatedObjects },
+          editingPolygon: res.polygon,
           samPositivePoints: [],
           samNegativePoints: [],
           isRefiningWithSAM: false,

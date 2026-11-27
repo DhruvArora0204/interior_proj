@@ -132,9 +132,11 @@ class SAMInstanceSegmenter:
     def refine_mask_with_points(
         self,
         image_path: str,
-        box_xyxy: List[float],
-        positive_points: List[List[float]],
-        negative_points: List[List[float]],
+        box_xyxy: Optional[List[float]] = None,
+        positive_points: Optional[List[List[float]]] = None,
+        negative_points: Optional[List[List[float]]] = None,
+        project_id: Optional[str] = None,
+        **kwargs,
     ) -> List[List[float]]:
         """
         Interactive point-prompt refinement.
@@ -144,6 +146,9 @@ class SAMInstanceSegmenter:
         self._lazy_load_model()
         if self.model is None or self.processor is None:
             return []
+
+        positive_points = positive_points or []
+        negative_points = negative_points or []
 
         pil_img = Image.open(image_path).convert("RGB")
         orig_w, orig_h = pil_img.size
@@ -210,7 +215,10 @@ class SAMInstanceSegmenter:
 
         if not contours:
             # Fallback to bounding box polygon
-            xmin, ymin, xmax, ymax = fallback_box
+            if fallback_box and len(fallback_box) == 4:
+                xmin, ymin, xmax, ymax = fallback_box
+            else:
+                xmin, ymin, xmax, ymax = 0.0, 0.0, float(orig_w), float(orig_h)
             w = max(10.0, xmax - xmin)
             h = max(10.0, ymax - ymin)
             return (
