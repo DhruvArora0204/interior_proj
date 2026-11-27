@@ -52,13 +52,12 @@ const KonvaObjectItem: React.FC<{
       trRef.current.nodes([shapeRef.current]);
       trRef.current.getLayer()?.batchDraw();
     }
-  }, [isSelected]);
+  }, [isSelected, image]);
 
   return (
     <>
-      <KonvaImage
+      <Group
         ref={shapeRef}
-        image={image || undefined}
         x={obj.x}
         y={obj.y}
         width={obj.width}
@@ -66,13 +65,31 @@ const KonvaObjectItem: React.FC<{
         rotation={obj.rotation}
         opacity={obj.opacity}
         draggable={!obj.isLocked}
-        onClick={onSelect}
-        onTap={onSelect}
+        onClick={(e) => {
+          e.cancelBubble = true;
+          onSelect();
+        }}
+        onTap={(e) => {
+          e.cancelBubble = true;
+          onSelect();
+        }}
+        onDragStart={(e) => {
+          e.cancelBubble = true;
+          onSelect();
+        }}
         onDragEnd={(e) => {
           onChange({
-            x: e.target.x(),
-            y: e.target.y(),
+            x: Math.round(e.target.x()),
+            y: Math.round(e.target.y()),
           });
+        }}
+        onMouseEnter={(e) => {
+          const stage = e.target.getStage();
+          if (stage) stage.container().style.cursor = 'move';
+        }}
+        onMouseLeave={(e) => {
+          const stage = e.target.getStage();
+          if (stage) stage.container().style.cursor = 'default';
         }}
         onTransformEnd={() => {
           const node = shapeRef.current;
@@ -82,14 +99,32 @@ const KonvaObjectItem: React.FC<{
           node.scaleX(1);
           node.scaleY(1);
           onChange({
-            x: node.x(),
-            y: node.y(),
-            width: Math.max(20, node.width() * scaleX),
-            height: Math.max(20, node.height() * scaleY),
-            rotation: node.rotation(),
+            x: Math.round(node.x()),
+            y: Math.round(node.y()),
+            width: Math.max(20, Math.round(node.width() * scaleX)),
+            height: Math.max(20, Math.round(node.height() * scaleY)),
+            rotation: Math.round(node.rotation()),
           });
         }}
-      />
+      >
+        {image ? (
+          <KonvaImage
+            image={image}
+            width={obj.width}
+            height={obj.height}
+          />
+        ) : (
+          <Rect
+            width={obj.width}
+            height={obj.height}
+            fill="rgba(139, 92, 246, 0.25)"
+            stroke="#8B5CF6"
+            strokeWidth={1.5}
+            dash={[6, 4]}
+            cornerRadius={4}
+          />
+        )}
+      </Group>
       {isSelected && !obj.isLocked && (
         <Transformer
           ref={trRef}
@@ -150,6 +185,7 @@ export const RoomCanvas: React.FC = () => {
     updateEditingPoint,
     addEditingPoint,
     removeEditingPoint,
+    moveEditingPolygon,
     commitEditedMask,
     inpaintRemoveObject,
     extractObjectToLayer,
@@ -252,12 +288,40 @@ export const RoomCanvas: React.FC = () => {
   const svgRef = useRef<SVGSVGElement>(null);
   const [isPanning, setIsPanning] = useState(false);
   const [startPan, setStartPan] = useState({ x: 0, y: 0 });
+  const [isSpacePressed, setIsSpacePressed] = useState(false);
   const [draggingPointIdx, setDraggingPointIdx] = useState<number | null>(null);
+  const [isDraggingPolygon, setIsDraggingPolygon] = useState(false);
+  const lastMousePosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const hoveredDetId = hoveredCVObjectId;
   const setHoveredDetId = setHoveredCVObject;
   const selectedDetId = selectedCVObjectId;
   const setSelectedDetId = selectCVObject;
+
+  // Spacebar hotkey listener for temporary Pan/Hand tool (Figma style)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.code === 'Space' &&
+        !e.repeat &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA'
+      ) {
+        setIsSpacePressed(true);
+      }
+    };
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space') {
+        setIsSpacePressed(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
 
   const getSvgCoordinates = (e: React.MouseEvent | MouseEvent) => {
     if (!svgRef.current) return { x: 0, y: 0 };
@@ -272,14 +336,43 @@ export const RoomCanvas: React.FC = () => {
 
   const handleVertexMouseDown = (e: React.MouseEvent, idx: number) => {
     e.stopPropagation();
+    e.preventDefault();
     setDraggingPointIdx(idx);
   };
 
+  // Robust global window listeners for smooth vertex dragging, polygon dragging, and panning
   useEffect(() => {
-    const handleGlobalMouseUp = () => setDraggingPointIdx(null);
-    window.addEventListener('mouseup', handleGlobalMouseUp);
-    return () => window.removeEventListener('mouseup', handleGlobalMouseUp);
-  }, []);
+    const handleWindowMouseMove = (e: MouseEvent) => {
+      if (draggingPointIdx !== null && isEditingMask) {
+        const coords = getSvgCoordinates(e);
+        updateEditingPoint(draggingPointIdx, coords.x, coords.y);
+      } else if (isDraggingPolygon && isEditingMask) {
+        const coords = getSvgCoordinates(e);
+        const dx = coords.x - lastMousePosRef.current.x;
+        const dy = coords.y - lastMousePosRef.current.y;
+        lastMousePosRef.current = coords;
+        moveEditingPolygon(dx, dy);
+      } else if (isPanning) {
+        setPan({
+          x: e.clientX - startPan.x,
+          y: e.clientY - startPan.y,
+        });
+      }
+    };
+
+    const handleWindowMouseUp = () => {
+      setDraggingPointIdx(null);
+      setIsDraggingPolygon(false);
+      setIsPanning(false);
+    };
+
+    window.addEventListener('mousemove', handleWindowMouseMove);
+    window.addEventListener('mouseup', handleWindowMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleWindowMouseMove);
+      window.removeEventListener('mouseup', handleWindowMouseUp);
+    };
+  }, [draggingPointIdx, isDraggingPolygon, isPanning, isEditingMask, startPan, pan, updateEditingPoint, moveEditingPolygon, setPan]);
 
   // Handle Pan and Zoom on container
   const handleWheel = (e: React.WheelEvent) => {
@@ -289,29 +382,10 @@ export const RoomCanvas: React.FC = () => {
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (activeTool === 'hand' || e.button === 1) {
+    if (activeTool === 'hand' || e.button === 1 || isSpacePressed) {
       setIsPanning(true);
       setStartPan({ x: e.clientX - pan.x, y: e.clientY - pan.y });
     }
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (draggingPointIdx !== null && isEditingMask) {
-      const { x, y } = getSvgCoordinates(e);
-      updateEditingPoint(draggingPointIdx, x, y);
-      return;
-    }
-    if (isPanning) {
-      setPan({
-        x: e.clientX - startPan.x,
-        y: e.clientY - startPan.y,
-      });
-    }
-  };
-
-  const handleMouseUp = () => {
-    setDraggingPointIdx(null);
-    setIsPanning(false);
   };
 
   // Surface Snapping Helper: calculates natural placement surface match
@@ -349,14 +423,15 @@ export const RoomCanvas: React.FC = () => {
       ref={containerRef}
       onWheel={handleWheel}
       onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      className={`relative flex-1 bg-[#121212] overflow-hidden flex items-center justify-center select-none ${activeTool === 'hand' || isPanning ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
-        }`}
+      className={`relative flex-1 bg-[#121212] overflow-hidden flex items-center justify-center select-none ${
+        activeTool === 'hand' || isPanning || isSpacePressed
+          ? 'cursor-grab active:cursor-grabbing'
+          : 'cursor-default'
+      }`}
     >
       {/* Canvas Viewport Transformer */}
       <div
-        className="relative flex-shrink-0 transition-transform duration-75 origin-center shadow-2xl"
+        className="relative flex-shrink-0 origin-center shadow-2xl"
         style={{
           width: `${roomDimensions.width}px`,
           height: `${roomDimensions.height}px`,
@@ -464,12 +539,16 @@ export const RoomCanvas: React.FC = () => {
         )}
 
         {/* Layer 2b: Photoshop-Style Exact Object Silhouette Masks & Outlines */}
-        {showObjects && roomAnalysis?.objects && roomAnalysis.objects.length > 0 && (
-          <div className="absolute inset-0 pointer-events-none z-15">
+        {(showObjects || isEditingMask || isRefiningWithSAM) && roomAnalysis?.objects && roomAnalysis.objects.length > 0 && (
+          <div className={`absolute inset-0 ${isEditingMask || isRefiningWithSAM ? 'pointer-events-auto z-30' : 'pointer-events-none z-[25]'}`}>
             <svg
               ref={svgRef}
               className={`absolute inset-0 w-full h-full ${
-                isRefiningWithSAM ? 'pointer-events-auto cursor-crosshair' : 'pointer-events-none'
+                isRefiningWithSAM
+                  ? 'pointer-events-auto cursor-crosshair'
+                  : isEditingMask
+                  ? 'pointer-events-auto'
+                  : 'pointer-events-none'
               }`}
               onClick={(e) => {
                 if (isRefiningWithSAM) {
@@ -512,10 +591,25 @@ export const RoomCanvas: React.FC = () => {
                         strokeLinejoin="round"
                         strokeLinecap="round"
                         filter={isHovered || isSelected ? `url(#glow-${det.id})` : undefined}
-                        className="pointer-events-auto cursor-pointer transition-all duration-150"
+                        className={`pointer-events-auto transition-all duration-150 ${
+                          isEditingThis ? 'cursor-move' : 'cursor-pointer'
+                        }`}
                         onMouseEnter={() => setHoveredDetId(det.id)}
                         onMouseLeave={() => setHoveredDetId(null)}
-                        onClick={() => setSelectedDetId(selectedDetId === det.id ? null : det.id)}
+                        onMouseDown={(e) => {
+                          if (isEditingThis) {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            setIsDraggingPolygon(true);
+                            lastMousePosRef.current = getSvgCoordinates(e);
+                          }
+                        }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isEditingThis) {
+                            setSelectedDetId(selectedDetId === det.id ? null : det.id);
+                          }
+                        }}
                       />
                       {isSelected && (
                         <polygon
@@ -541,13 +635,17 @@ export const RoomCanvas: React.FC = () => {
                               <circle
                                 cx={midX}
                                 cy={midY}
-                                r={4}
+                                r={5}
                                 fill={col}
                                 stroke="#FFFFFF"
-                                strokeWidth={1.5}
+                                strokeWidth={2}
                                 className="cursor-pointer pointer-events-auto transition-transform hover:scale-150 shadow-md"
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                }}
                                 onClick={(e) => {
                                   e.stopPropagation();
+                                  e.preventDefault();
                                   addEditingPoint(pIdx, midX, midY);
                                 }}
                               >
@@ -558,7 +656,7 @@ export const RoomCanvas: React.FC = () => {
                               <circle
                                 cx={pt[0]}
                                 cy={pt[1]}
-                                r={7}
+                                r={7.5}
                                 fill="#FFFFFF"
                                 stroke={col}
                                 strokeWidth={2.5}
@@ -566,6 +664,7 @@ export const RoomCanvas: React.FC = () => {
                                 onMouseDown={(e) => handleVertexMouseDown(e, pIdx)}
                                 onDoubleClick={(e) => {
                                   e.stopPropagation();
+                                  e.preventDefault();
                                   removeEditingPoint(pIdx);
                                 }}
                               >
@@ -573,10 +672,10 @@ export const RoomCanvas: React.FC = () => {
                               </circle>
                               <text
                                 x={pt[0]}
-                                y={pt[1] - 9}
+                                y={pt[1] - 10}
                                 textAnchor="middle"
                                 fill="#FFFFFF"
-                                className="text-[9px] font-mono font-bold pointer-events-none select-none drop-shadow"
+                                className="text-[10px] font-mono font-bold pointer-events-none select-none drop-shadow"
                               >
                                 {pIdx + 1}
                               </text>
@@ -746,13 +845,23 @@ export const RoomCanvas: React.FC = () => {
         />
 
         {/* Layer 4: Interactive Konva Stage for Objects */}
-        <div className="absolute inset-0 z-20">
+        <div className={`absolute inset-0 ${isEditingMask || isRefiningWithSAM ? 'pointer-events-none z-10' : 'pointer-events-auto z-20'}`}>
           <Stage
             width={roomDimensions.width}
             height={roomDimensions.height}
             onClick={(e) => {
               if (e.target === e.target.getStage()) {
                 selectObject(null);
+                setSelectedDetId(null);
+              }
+            }}
+            onMouseDown={(e) => {
+              if (
+                e.target === e.target.getStage() &&
+                (activeTool === 'hand' || isSpacePressed || e.evt.button === 1)
+              ) {
+                setIsPanning(true);
+                setStartPan({ x: e.evt.clientX - pan.x, y: e.evt.clientY - pan.y });
               }
             }}
           >

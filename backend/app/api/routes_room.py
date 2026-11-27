@@ -140,6 +140,7 @@ def find_room_image(project_id: str) -> Path:
     filenames, URLs, and demo prefixes.
     """
     if project_id:
+        project_id = str(project_id).replace("analysis_", "").strip()
         # 1. Exact match {project_id}_room.*
         matches = list(settings.UPLOADS_DIR.glob(f"{project_id}_room.*"))
         if matches:
@@ -192,6 +193,7 @@ def find_analysis_file(project_id: str, room_image_path: Path) -> Optional[Path]
     Resolves cached analysis JSON file for a given project or room image.
     """
     if project_id:
+        project_id = str(project_id).replace("analysis_", "").strip()
         p = settings.STORAGE_DIR / f"{project_id}_analysis.json"
         if p.exists():
             return p

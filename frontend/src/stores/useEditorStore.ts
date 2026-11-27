@@ -63,6 +63,7 @@ interface EditorState {
   updateEditingPoint: (index: number, x: number, y: number) => void;
   addEditingPoint: (index: number, x: number, y: number) => void;
   removeEditingPoint: (index: number) => void;
+  moveEditingPolygon: (dx: number, dy: number) => void;
   commitEditedMask: (objectId: string) => Promise<void>;
   inpaintRemoveObject: (objectId: string) => Promise<void>;
   extractObjectToLayer: (objectId: string) => Promise<void>;
@@ -498,11 +499,23 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   startEditingMask: (objectId: string) => {
     const { roomAnalysis } = get();
     const obj = roomAnalysis?.objects.find((o) => o.id === objectId);
-    if (obj && obj.polygon) {
+    if (obj) {
+      let poly = obj.polygon;
+      if (!poly || poly.length < 3) {
+        const [x, y, w, h] = obj.bbox;
+        poly = [
+          [x, y],
+          [x + w, y],
+          [x + w, y + h],
+          [x, y + h],
+        ];
+      }
       set({
         isEditingMask: true,
+        showObjects: true,
+        selectedCVObjectId: objectId,
         activeEditObjectId: objectId,
-        editingPolygon: JSON.parse(JSON.stringify(obj.polygon)),
+        editingPolygon: JSON.parse(JSON.stringify(poly)),
       });
     }
   },
@@ -538,12 +551,19 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ editingPolygon: updated });
   },
 
+  moveEditingPolygon: (dx: number, dy: number) => {
+    const { editingPolygon } = get();
+    if (!editingPolygon || (dx === 0 && dy === 0)) return;
+    const updated = editingPolygon.map(([x, y]) => [Math.round(x + dx), Math.round(y + dy)] as [number, number]);
+    set({ editingPolygon: updated });
+  },
+
   commitEditedMask: async (objectId: string) => {
     const { projectId, editingPolygon, roomAnalysis, roomImageUrl } = get();
     if (!editingPolygon || !roomAnalysis) return;
 
     const urlMatch = roomImageUrl?.match(/(proj_[a-zA-Z0-9]+)/);
-    const resolvedProjectId = roomAnalysis?.id || (urlMatch ? urlMatch[1] : projectId);
+    const resolvedProjectId = (urlMatch ? urlMatch[1] : (projectId || roomAnalysis?.id || '')).replace(/^analysis_/, '');
 
     try {
       const updatedObjects = roomAnalysis.objects.map((obj) => {
@@ -575,7 +595,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!polyToUse || polyToUse.length < 3) return;
 
     const urlMatch = roomImageUrl?.match(/(proj_[a-zA-Z0-9]+)/);
-    const resolvedProjectId = roomAnalysis?.id || (urlMatch ? urlMatch[1] : projectId);
+    const resolvedProjectId = (urlMatch ? urlMatch[1] : (projectId || roomAnalysis?.id || '')).replace(/^analysis_/, '');
 
     try {
       get().setIsAnalyzing(true, 'Inpainting & erasing furniture from room...', 40);
@@ -608,7 +628,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!polyToUse || polyToUse.length < 3) return;
 
     const urlMatch = roomImageUrl?.match(/(proj_[a-zA-Z0-9]+)/);
-    const resolvedProjectId = roomAnalysis?.id || (urlMatch ? urlMatch[1] : projectId);
+    const resolvedProjectId = (urlMatch ? urlMatch[1] : (projectId || roomAnalysis?.id || '')).replace(/^analysis_/, '');
 
     try {
       get().setIsAnalyzing(true, 'Extracting object as draggable cutout layer...', 45);

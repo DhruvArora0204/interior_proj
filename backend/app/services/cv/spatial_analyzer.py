@@ -31,7 +31,8 @@ class SpatialAnalyzer:
 
     def analyze_room(self, project_id: str, image_filename: str) -> Dict[str, Any]:
         start_time = time.time()
-        image_path = str(settings.UPLOADS_DIR / image_filename)
+        clean_filename = Path(image_filename.split("?")[0]).name
+        image_path = str(settings.UPLOADS_DIR / clean_filename)
 
         img = cv2.imread(image_path)
         if img is None:
