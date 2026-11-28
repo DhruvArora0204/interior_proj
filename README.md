@@ -108,11 +108,14 @@ interior_proj/
 ## Quickstart & Execution
 
 ### 1. Backend Setup
+> **Note**: Machine learning libraries (PyTorch, torchvision, Open3D, and NumPy) require **Python 3.10 or 3.11** for pre-compiled binary wheels. Avoid Python 3.13/3.14.
+
 ```bash
 cd backend
 
-# Create virtual environment:
-python -m venv venv
+# Create virtual environment using Python 3.11:
+py -3.11 -m venv venv
+# or: python3.11 -m venv venv
 
 # Activate virtual environment:
 .\venv\Scripts\activate   # Windows
