@@ -110,9 +110,16 @@ interior_proj/
 ### 1. Backend Setup
 ```bash
 cd backend
+
+# Create virtual environment:
+python -m venv venv
+
 # Activate virtual environment:
 .\venv\Scripts\activate   # Windows
 # or: source venv/bin/activate  # Linux/macOS
+
+# Install dependencies:
+pip install -r requirements.txt
 
 # Start FastAPI server on port 8000:
 uvicorn app.main:app --reload --port 8000
